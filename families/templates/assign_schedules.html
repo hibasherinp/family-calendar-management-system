@@ -1,0 +1,24 @@
+{% extends "base1.html" %}
+{% block title %}Assign Schedules{% endblock %}
+
+{% block content %}
+<h2>Assign Schedule to Planner</h2>
+
+<form method="post" class="mb-4">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Assign</button>
+</form>
+
+<h3>Existing Assignments</h3>
+<ul class="list-group">
+  {% for assignment in assignments %}
+    <li class="list-group-item">
+      <strong>{{ assignment.event.title }}</strong> → {{ assignment.planner.full_name|default:assignment.planner.username }}
+      <small>(Assigned at {{ assignment.assigned_at|date:"M d, Y H:i" }})</small>
+    </li>
+  {% empty %}
+    <li class="list-group-item">No assignments yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

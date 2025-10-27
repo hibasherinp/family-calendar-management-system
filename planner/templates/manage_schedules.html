@@ -1,0 +1,139 @@
+{% extends "base_planner.html" %}
+{% block title %}Your Schedules{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+  <h2 class="text-center mb-4">Upcoming Schedules</h2>
+
+  <div class="timeline">
+    {% for assignment in schedules %}
+      <div class="timeline-item">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content card shadow-sm border-0 rounded-4 p-3">
+          <h5 class="mb-2">{{ assignment.event.title }}</h5>
+          <p class="mb-1 text-muted">
+            <small><strong>From:</strong> {{ assignment.event.starts_at|date:"M d, Y H:i" }}</small><br>
+            <small><strong>To:</strong> {{ assignment.event.ends_at|date:"M d, Y H:i" }}</small>
+          </p>
+          <p class="text-secondary mb-2"><em>{{ assignment.event.description|default:"No description" }}</em></p>
+          <p class="mb-2">
+            <strong>Status:</strong>
+            {% if assignment.response %}
+                {% if assignment.response.is_available %}
+                  <span class="badge status-badge-available">Available ✅</span>
+                {% else %}
+                  <span class="badge status-badge-unavailable">Not Available ❌</span>
+                {% endif %}
+            {% else %}
+                <span class="badge status-badge-no-response">No Response</span>
+            {% endif %}
+          </p>
+
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <a href="{% url 'schedule_quotation' assignment.event.id %}" class="btn btn-light-light btn-sm">
+              <i class="fas fa-edit me-1"></i> Update Status
+            </a>
+            <a href="{% url 'view_schedule' assignment.event.id %}" class="btn btn-light-light btn-sm">
+              <i class="fas fa-eye me-1"></i> View
+            </a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="alert alert-light text-center">No schedules assigned.</div>
+    {% endfor %}
+  </div>
+
+  <div style="height: 100px;"></div>
+</div>
+
+<style>
+  /* Timeline container */
+  .timeline {
+    position: relative;
+    margin: 0 auto;
+    padding-left: 20px;
+    border-left: 2px solid #e4d3c0;
+  }
+
+  /* Timeline marker */
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+
+  .timeline-marker {
+    position: absolute;
+    left: -11px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    background-color: #b0d6a1; /* soft green */
+    border: 2px solid #fff8f3;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #e4d3c0;
+  }
+
+  .timeline-content {
+    background-color: #fff8f3;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .timeline-content:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  }
+
+  /* Light Status Badges */
+  .status-badge-available {
+    background-color: #d6f5d6;
+    color: #3f2f1f;
+  }
+  .status-badge-unavailable {
+    background-color: #f5d6d6;
+    color: #3f2f1f;
+  }
+  .status-badge-no-response {
+    background-color: #e4e4e4;
+    color: #3f2f1f;
+  }
+
+  .badge {
+    font-weight: 500;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    padding: 0.35em 0.65em;
+  }
+
+  /* Light Buttons */
+  .btn-light-light {
+    background-color: #f0e3d4;
+    color: #3f2f1f;
+    border: 1px solid #e4d3c0;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-light-light:hover {
+    background-color: #e4d3c0;
+    color: #3f2f1f;
+    transform: scale(1.03);
+  }
+
+  @media (max-width: 768px) {
+    .timeline {
+      padding-left: 10px;
+    }
+    .timeline-marker {
+      left: -9px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+{% endblock %}
+
+

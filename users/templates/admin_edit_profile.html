@@ -1,0 +1,110 @@
+{% extends "base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center mt-5 mb-5">
+  <div class="card shadow-sm border-0 rounded-4 w-100" style="max-width: 550px; background-color: #fff8f3; border: 1px solid #e4d3c0;">
+    <div class="card-header bg-light text-dark text-center py-3 rounded-top-4" style="border-bottom: 1px solid #e4d3c0;">
+      <h3 class="mb-0">Edit Admin Profile</h3>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <small class="form-text text-muted">{{ field.help_text }}</small>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <button type="submit" class="btn btn-success px-4 py-2">
+            Save Changes
+          </button>
+          <a href="{% url 'admin_dashboard' %}" class="btn btn-light px-4 py-2">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Compact Nude Theme Styling -->
+<style>
+  body {
+    background-color: #f8f4f1;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .card {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+
+  input, select, textarea {
+    border-radius: 6px !important;
+    border: 1px solid #e4d3c0 !important;
+    padding: 6px 10px !important;
+    background-color: #fffdfb;
+  }
+
+  .btn-success {
+    background-color: #b0d6a1; /* soft green */
+    border: none;
+    color: #3f2f1f;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .btn-success:hover {
+    background-color: #a0c68b;
+    transform: scale(1.05);
+  }
+
+  .btn-light {
+    background-color: #efe1d1;
+    color: #3f2f1f;
+    border: 1px solid #e4d3c0;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .btn-light:hover {
+    background-color: #e2d1bd;
+    transform: scale(1.05);
+    color: #3f2f1f;
+  }
+
+  .form-label {
+    font-size: 0.9rem;
+    color: #3f2f1f;
+  }
+
+  .form-text {
+    font-size: 0.75rem;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 576px) {
+    .btn {
+      width: 48%;
+      text-align: center;
+    }
+  }
+</style>
+{% endblock %}

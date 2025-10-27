@@ -1,0 +1,200 @@
+<!-- templates/family_events_section.html -->
+<div class="col-12">
+    <!-- My Created Events Section -->
+    <div class="card shadow-sm border-0 mb-4 rounded-4 hover-shadow">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center rounded-top-4 border-bottom">
+            <h5 class="mb-0 text-primary fw-semibold">
+                <i class="bi bi-calendar-check"></i> My Created Events
+            </h5>
+            <a href="{% url 'create_event' %}" class="btn btn-outline-primary btn-sm rounded-pill">
+                <i class="bi bi-plus-circle"></i> Create Event
+            </a>
+        </div>
+
+        <div class="card-body bg-white">
+            <div class="row g-4"> <!-- Increased gap for breathing space -->
+                {% for ev in events %}
+                    {% if ev.created_by == request.user %}
+                        <div class="col-md-6"> <!-- ✅ 2 cards per row on medium+ screens -->
+                            <div class="card event-card h-100 border-0 shadow-sm rounded-4">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-primary mb-1">{{ ev.title }}</h6>
+                                    <p class="small text-muted mb-2">
+                                        <i class="bi bi-clock"></i>
+                                        {{ ev.starts_at|date:"M d, Y H:i" }} → {{ ev.ends_at|date:"M d, Y H:i" }}
+                                    </p>
+                                    <p class="small text-secondary">{{ ev.description|default:"No description" }}</p>
+
+                                    <span class="badge bg-light text-dark border mb-2">
+                                        <i class="bi bi-person-badge"></i> Your Event
+                                    </span>
+
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        <form method="post" action="{% url 'delete_event' ev.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill"
+                                                onclick="return confirm('Are you sure you want to delete this event?');">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                        <a href="{% url 'see_attendees' ev.id %}" class="btn btn-outline-info btn-sm rounded-pill">
+                                            <i class="bi bi-eye"></i> Attendees
+                                        </a>
+                                    </div>
+
+                                    <div class="mt-3 border-top pt-2">
+                                        <h6 class="fw-semibold small text-muted mb-2">
+                                            <i class="bi bi-people-fill"></i> Planner Responses
+                                        </h6>
+                                        {% if ev.responses %}
+                                            <ul class="list-unstyled small">
+                                                {% for response in ev.responses.all %}
+                                                    <li class="mb-1">
+                                                        <strong>{{ response.planner.full_name|default:response.planner.username }}</strong> —
+                                                        {% if response.is_available %}
+                                                            <span class="text-success">Available</span>
+                                                        {% else %}
+                                                            <span class="text-danger">Not Available</span>
+                                                        {% endif %}
+                                                        {% if response.message %}
+                                                            <br>📝 "{{ response.message }}"
+                                                        {% endif %}
+                                                        {% if response.quotation_amount %}
+                                                            <br>💰 ₹{{ response.quotation_amount }}
+                                                        {% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p class="text-muted small">No planner responses yet.</p>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mt-3">
+                                        <form method="post" action="{% url 'assign_to_planner' ev.id %}" class="d-flex gap-2 align-items-center">
+                                            {% csrf_token %}
+                                            {% if planners %}
+                                                <select name="planner" class="form-select form-select-sm rounded-pill text-secondary">
+                                                    {% for planner in planners %}
+                                                        <option value="{{ planner.id }}">
+                                                            {{ planner.full_name|default:planner.username }}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                                <button type="submit" class="btn btn-primary btn-sm rounded-pill">Assign</button>
+                                            {% else %}
+                                                <span class="text-muted small">No planners available</span>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <p class="text-center text-muted mt-3">No events created by you.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Family Events by Others -->
+    <div class="card shadow-sm border-0 rounded-4 hover-shadow">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center rounded-top-4 border-bottom">
+            <h5 class="mb-0 text-success fw-semibold">
+                <i class="bi bi-people"></i> Family Events by Others
+            </h5>
+        </div>
+
+        <div class="card-body bg-white">
+            <div class="row g-4">
+                {% for ev in events %}
+                    {% if ev.created_by != request.user %}
+                        <div class="col-md-6"> <!-- ✅ 2 cards per row -->
+                            <div class="card event-card border-0 shadow-sm h-100 rounded-4">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-success mb-1">{{ ev.title }}</h6>
+                                    <p class="small text-muted mb-2">
+                                        <i class="bi bi-calendar-event"></i>
+                                        {{ ev.starts_at|date:"M d, Y H:i" }} → {{ ev.ends_at|date:"M d, Y H:i" }}
+                                    </p>
+                                    <p class="small text-secondary">{{ ev.description|default:"No description" }}</p>
+
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        <a href="{% url 'respond_event' ev.id %}" class="btn btn-outline-success btn-sm rounded-pill">
+                                            <i class="bi bi-reply"></i> Respond
+                                        </a>
+                                        <a href="{% url 'set_reminder' ev.id %}" class="btn btn-outline-warning btn-sm rounded-pill">
+                                            <i class="bi bi-alarm"></i> Reminder
+                                        </a>
+                                    </div>
+
+                                    <div class="mt-3 border-top pt-2">
+                                        <h6 class="fw-semibold small text-muted mb-2">
+                                            <i class="bi bi-chat-left-text"></i> Family Responses
+                                        </h6>
+                                        {% if ev.family_responses.exists %}
+                                            <ul class="list-unstyled small">
+                                                {% for resp in ev.family_responses.all %}
+                                                    <li class="mb-1">
+                                                        <strong>{{ resp.user.username }}</strong> —
+                                                        {% if resp.is_attending %}
+                                                            <span class="text-success">Attending</span>
+                                                        {% else %}
+                                                            <span class="text-danger">Not Attending</span>
+                                                        {% endif %}
+                                                        {% if resp.message %}
+                                                            <br>📝 {{ resp.message }}
+                                                        {% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p class="text-muted small">No responses yet.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <p class="text-center text-muted mt-3">No family events found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✨ Improved Card Hover & Spacing -->
+<style>
+    .event-card {
+        transition: all 0.3s ease;
+        background: #fdfdfd;
+        padding: 1rem;
+    }
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        background: #f9faff;
+    }
+    .hover-shadow {
+        transition: box-shadow 0.3s ease;
+    }
+    .hover-shadow:hover {
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-success:hover,
+    .btn-outline-warning:hover,
+    .btn-outline-info:hover {
+        background-color: #eef5ff;
+        color: #0d6efd;
+        border-color: #b3d1ff;
+    }
+    .btn-outline-danger:hover {
+        background-color: #fff0f0;
+        color: #dc3545;
+        border-color: #f1b1b1;
+    }
+</style>
+

@@ -1,0 +1,184 @@
+{% extends "base_child.html" %}
+{% block title %}Family Calendars{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background-color: #f4f6f8;
+  }
+
+  .calendar-card {
+    border: none;
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background-color: #fff;
+  }
+
+  .calendar-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .calendar-header {
+    padding: 1rem;
+    text-align: center;
+    border-top-left-radius: 1.25rem;
+    border-top-right-radius: 1.25rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.1rem;
+    background-color: {{ cal.color }};
+  }
+
+  /* Force title to white */
+  .calendar-header h5 {
+    color: #fff !important;
+    margin: 0;
+  }
+
+  .calendar-header small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: #f0f0f0 !important; /* readable light text */
+  }
+
+  .calendar-body {
+    padding: 1.25rem;
+    background-color: #fdfdfd;
+  }
+
+  .event-box {
+    background-color: #f1f5f9;
+    border-left: 4px solid #1971c2;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .event-box:hover {
+    background-color: #e6f0ff;
+    transform: translateX(4px);
+  }
+
+  .event-box h6 {
+    font-weight: 600;
+    color: #0d6efd;
+  }
+
+  .event-actions a {
+    margin-right: 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .no-events {
+    color: #666;
+    font-style: italic;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    h2 {
+      font-size: 1.5rem;
+    }
+    .calendar-header {
+      font-size: 1rem;
+      padding: 0.75rem;
+    }
+    .calendar-body {
+      padding: 1rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <h2 class="mb-4 text-center text-primary fw-bold">
+    <i class="bi bi-journal-bookmark-fill me-2"></i>Family Calendars
+  </h2>
+
+  {% if calendars %}
+  <div class="row g-4">
+    {% for cal in calendars %}
+      <div class="col-lg-4 col-md-6 col-sm-12">
+        <div class="calendar-card h-100">
+          <!-- Header (collapsible trigger) -->
+          <div class="calendar-header"
+               data-bs-toggle="collapse"
+               data-bs-target="#calendar{{ cal.id }}"
+               aria-expanded="false"
+               style="background-color: {{ cal.color }};">
+            <h5 class="text-capitalize mb-0">{{ cal.name }}</h5>
+            <small>Tap to view events ↓</small>
+            <small>Visibility: {{ cal.get_visibility_display }}</small>
+          </div>
+
+          <!-- Collapsible Body -->
+          <div id="calendar{{ cal.id }}" class="collapse calendar-body">
+            {% if cal.event_set.exists %}
+              {% for ev in cal.event_set.all %}
+                <div class="event-box">
+                  <h6>{{ ev.title }}</h6>
+                  <small class="text-muted d-block mb-1">
+                    <i class="bi bi-calendar-event me-1"></i>
+                    {{ ev.starts_at|date:"M d, Y H:i" }} → {{ ev.ends_at|date:"M d, Y H:i" }}
+                  </small>
+
+                  {% if ev.description %}
+                    <p class="mb-1"><i>{{ ev.description }}</i></p>
+                  {% endif %}
+                  {% if ev.location %}
+                    <p class="mb-1">📍 {{ ev.location }}</p>
+                  {% endif %}
+                  {% if ev.all_day %}
+                    <span class="badge bg-info text-dark">All Day</span>
+                  {% endif %}
+
+                  <div class="event-actions mt-2">
+                    <a href="{% url 'view_event' ev.id %}" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye-fill"></i> View
+                    </a>
+
+                    {% if ev.created_by == request.user %}
+                      <a href="{% url 'edit_event' ev.id %}" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-pencil-square"></i> Edit
+                      </a>
+                      <a href="{% url 'delete_event' ev.id %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash-fill"></i> Delete
+                      </a>
+                    {% else %}
+                      <a href="{% url 'respond_event' ev.id %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-reply-fill"></i> Respond
+                      </a>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="no-events">
+                <i class="bi bi-emoji-frown"></i> No events found in this calendar.
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-center text-muted mt-4">
+      <i class="bi bi-exclamation-circle"></i> No calendars available.
+    </p>
+  {% endif %}
+
+  <div class="text-center mt-5">
+    <a href="{% url 'family-dashboard' %}" class="btn btn-outline-secondary px-4 py-2 rounded-pill">
+      <i class="bi bi-arrow-left-circle"></i> Back to Dashboard
+    </a>
+  </div>
+</div>
+{% endblock %}

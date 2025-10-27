@@ -1,0 +1,99 @@
+{% extends "base_planner.html" %}
+{% block title %}Event Details{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="card shadow-sm border-0 rounded-4" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-header bg-light text-dark text-center py-3 rounded-top-4">
+      <h3 class="mb-0">{{ event.title }}</h3>
+    </div>
+
+    <div class="card-body p-4">
+      <p><strong>Description:</strong> {{ event.description|default:"No description" }}</p>
+      <p><strong>Location:</strong> {{ event.location|default:"Not specified" }}</p>
+      <p><strong>Starts At:</strong> {{ event.starts_at|date:"M d, Y H:i" }}</p>
+      <p><strong>Ends At:</strong> {{ event.ends_at|date:"M d, Y H:i" }}</p>
+
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{% url 'schedule_quotation' event.id %}" class="btn btn-success flex-fill"
+           onclick="return confirm('Are you sure you are AVAILABLE for this event?')">
+          <i class="fas fa-check-circle me-1"></i> Available
+        </a>
+
+        <form action="{% url 'manage_schedules' %}" method="post" class="flex-fill">
+          {% csrf_token %}
+          <input type="hidden" name="is_available" value="false">
+          <button type="submit" class="btn btn-danger w-100"
+                  onclick="return confirm('Are you sure you are NOT AVAILABLE for this event?')">
+            <i class="fas fa-times-circle me-1"></i> Not Available
+          </button>
+        </form>
+
+        <a href="{% url 'manage_schedules' %}" class="btn btn-light flex-fill">
+          <i class="fas fa-arrow-left me-1"></i> Back to Schedules
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background-color: #f8f4f1;
+  }
+
+  .card {
+    background-color: #fff8f3;
+  }
+
+  .btn-success {
+    background-color: #b0d6a1;
+    color: #3f2f1f;
+    border: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-success:hover {
+    background-color: #a0c68b;
+    transform: scale(1.03);
+  }
+
+  .btn-danger {
+    background-color: #f5b6a1;
+    color: #3f2f1f;
+    border: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-danger:hover {
+    background-color: #f09b85;
+    transform: scale(1.03);
+  }
+
+  .btn-light {
+    background-color: #efe1d1;
+    color: #3f2f1f;
+    border: 1px solid #e4d3c0;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-light:hover {
+    background-color: #e2d1bd;
+    transform: scale(1.03);
+  }
+
+  @media (max-width: 576px) {
+    .btn.flex-fill {
+      width: 100%;
+    }
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+{% endblock %}
+

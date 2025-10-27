@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Families</title>
+</head>
+<body>
+  <h1>Families</h1>
+  <ul id="family-list"></ul>
+
+  <h2>Add New Family</h2>
+  <form id="family-form">
+    <input type="text" id="name" placeholder="Family Name" required>
+    <button type="submit">Create</button>
+  </form>
+
+  <script>
+    const apiBase = "http://127.0.0.1:8000/api/families/";
+
+    // Fetch families
+    async function loadFamilies() {
+      const response = await fetch(apiBase);
+      const families = await response.json();
+      const list = document.getElementById("family_list");
+      list.innerHTML = "";
+      families.forEach(f => {
+        list.innerHTML += `<li>${f.name} (Created by: ${f.created_by})</li>`;
+      });
+    }
+
+    // Handle form submit
+    document.getElementById("family-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      await fetch(apiBase, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: JSON.stringify({ name })
+      });
+      loadFamilies();
+    });
+
+    // CSRF helper for Django
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.startsWith(name + "=")) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    loadFamilies();
+  </script>
+</body>
+</html>
+

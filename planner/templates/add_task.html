@@ -1,0 +1,104 @@
+{% extends "base_planner.html" %}
+{% block title %}Add Task{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+  <div class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width: 600px;">
+    <div class="card-header bg-light text-dark text-center py-3 rounded-top-4">
+      <h3 class="mb-0">Add Task</h3>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="title">Title</label>
+          <input type="text" name="title" id="title" class="form-control" placeholder="Enter task title" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="description">Description</label>
+          <textarea name="description" id="description" class="form-control" placeholder="Enter task description" rows="3"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="due_date">Due Date</label>
+          <input type="datetime-local" name="due_date" id="due_date" class="form-control">
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <button type="submit" class="btn btn-success px-4 py-2">
+            <i class="fas fa-save me-1"></i> Save Task
+          </button>
+          <a href="{% url 'manage_tasks' %}" class="btn btn-outline-secondary px-4 py-2">
+            <i class="fas fa-arrow-left me-1"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styling -->
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fdf8f3;
+  }
+
+  .card {
+    background-color: #fffdfb;
+    border: 1px solid #e4d3c0;
+  }
+
+  .form-control {
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(176, 214, 161, 0.25);
+    border-color: #b0d6a1;
+  }
+
+  .btn-success {
+    background-color: #b0d6a1;
+    border: none;
+    color: #3f2f1f;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .btn-success:hover {
+    background-color: #a0c68b;
+    transform: scale(1.05);
+  }
+
+  .btn-outline-secondary {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-secondary:hover {
+    background-color: #e2d1bd;
+    color: #3f2f1f;
+    transform: scale(1.05);
+  }
+
+  @media (max-width: 576px) {
+    .d-flex.justify-content-between {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .d-flex.justify-content-between .btn {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+{% endblock %}

@@ -1,0 +1,324 @@
+{% extends "base_family.html" %}
+{% block title %}{{ family.name }} - Family Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4ff 100%);
+    min-height: 100vh;
+    font-family: "Poppins", sans-serif;
+  }
+
+  /* 🌟 Hero Section */
+  .hero-section {
+    background: linear-gradient(135deg, #2563eb, #1e3a8a);
+    color: white;
+    border-radius: 20px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    animation: fadeInDown 1s ease-in-out;
+  }
+
+  .hero-section h1 {
+    font-weight: 700;
+    font-size: 2.6rem;
+  }
+
+  .hero-section p {
+    font-size: 1.05rem;
+    opacity: 0.9;
+  }
+
+  .quote {
+    font-style: italic;
+    font-size: 1.1rem;
+    margin-top: 10px;
+    color: #dbeafe;
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ✨ Section Titles */
+  .section-title {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: #1e3a8a;
+    border-left: 5px solid #3b82f6;
+    padding-left: 10px;
+    margin-bottom: 1.2rem;
+  }
+
+  /* 🧩 Cards */
+  .card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 20px;
+    background-color: #ffffff;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .list-group-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+  }
+
+  .btn:hover {
+    transform: scale(1.05);
+  }
+
+  .rounded-pill { border-radius: 50px !important; }
+
+  /* 🌸 Fade Animation */
+  .fade-in { animation: fadeSlide 0.8s ease; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 📸 Gallery */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .gallery img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+
+  .gallery img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (max-width: 768px) {
+    .hero-section h1 { font-size: 1.9rem; }
+  }
+</style>
+
+<div class="container my-4">
+
+  <!-- 🌟 HERO SECTION -->
+  <div class="hero-section mb-5">
+    <h1 class="animate__animated animate__fadeInDown">
+      <i class="bi bi-people-fill me-2"></i>{{ family.name }} 
+    </h1>
+    <p>Welcome <strong>{{ request.user.username }}</strong></p>
+    <p class="quote">“A family is where life begins and love never ends.” 💙</p>
+  </div>
+
+  <!-- 💫 OUR VISION & STORY -->
+  <div class="fade-in text-center mb-5">
+    <h3 class="section-title text-center d-inline-block">Our Vision & Story</h3>
+    <p class="text-muted mx-auto" style="max-width: 750px;">
+      Every family tells a story — ours is one of love, unity, and shared growth.  
+      The {{ family.name }} family stands together through every season of life, celebrating milestones, 
+      nurturing dreams, and embracing the joy of togetherness.  
+      Our vision is to create an environment where everyone feels valued, supported, and cherished.
+    </p>
+  </div>
+
+  <!-- 🌿 FAMILY OVERVIEW -->
+  <div class="row g-4 fade-in">
+    <!-- Calendars -->
+    <div class="col-lg-12 col-md-12">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-semibold mb-0 text-primary">
+              <i class="bi bi-calendar3 me-2"></i>Family Calendars
+            </h4>
+            <a href="{% url 'create_calendar' %}" class="btn btn-success btn-sm rounded-pill">
+              <i class="bi bi-plus-circle"></i> Create
+            </a>
+          </div>
+
+          <ul class="list-group list-group-flush">
+            {% for cal in calendars %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-event text-primary me-2"></i>{{ cal.name }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted text-center">
+                <i class="bi bi-info-circle"></i> No calendars yet.
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="text-end mt-3">
+            <a href="{% url 'view-family-calendars' %}" class="btn btn-outline-primary btn-sm rounded-pill">
+              <i class="bi bi-eye"></i> View All
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Events -->
+    <!--<div class="col-lg-6 col-md-12">-->
+      {% include "family_events_section.html" %}
+    </div>
+  </div>
+
+  <!-- 🎉 FAMILY EVENTS & GET-TOGETHERS -->
+  <div class="card shadow-sm border-0 rounded-4 mt-5 fade-in">
+    <div class="card-body text-center">
+      <h4 class="section-title text-center d-inline-block"><i class="bi bi-balloon-heart me-2 text-danger"></i>Family Events & Get-Togethers</h4>
+      <p class="text-muted mx-auto" style="max-width: 700px;">
+        Birthdays, anniversaries, festivals, and get-togethers are the heart of family life.  
+        These moments remind us of laughter shared, love celebrated, and memories made.  
+        Through this dashboard, we aim to keep our family connected — no matter how far apart we are.
+      </p>
+      <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e" 
+           alt="Family Celebration" class="img-fluid rounded-4 mt-3 shadow-sm" style="max-height: 300px; object-fit: cover;">
+    </div>
+  </div>
+
+  <!-- 👨‍👩‍👧 FAMILY MEMBERS -->
+  {% if user.role == "member" %}
+  <div class="card shadow-sm mt-5 fade-in">
+    <div class="card-body">
+      <h4 class="fw-semibold mb-3 text-primary">
+        <i class="bi bi-person-lines-fill me-2"></i>Manage Family Members
+      </h4>
+      <form method="POST" action="{% url 'add_member' family.id %}" class="row gy-2 gx-3 align-items-center">
+        {% csrf_token %}
+        <div class="col-md-4">
+          <input type="text" name="username" class="form-control rounded-pill" placeholder="Enter username" required>
+        </div>
+        <div class="col-md-4">
+          <select name="role" class="form-select rounded-pill">
+            <option value="parent">Parent</option>
+            <option value="child">Child</option>
+            <option value="planner">Planner</option>
+          </select>
+        </div>
+        <div class="col-md-4 text-end">
+          <button type="submit" class="btn btn-primary rounded-pill">
+            <i class="bi bi-person-plus"></i> Add
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- 👶 CHILDREN SECTION (unchanged logic) -->
+  <div class="card shadow-sm border-0 rounded-4 mt-5 fade-in">
+    <div class="card-body">
+      <h4 class="section-title"><i class="bi bi-emoji-smile text-success me-2"></i>Family Children</h4>
+      <!-- same content as your version -->
+
+      <!-- Approved --> 
+       <h6 class="text-success mb-2"><i class="bi bi-check-circle me-1"></i>Approved Children</h6>
+        <ul class="list-group mb-3">
+             {% for child in approved_children %} 
+             <li class="list-group-item d-flex justify-content-between align-items-center"> 
+                <span>
+                    <i class="bi bi-person text-success me-2"></i>
+                    {{ child.user.username }}
+                </span> 
+                <div>
+                     <a href="{% url 'block_child' family.id child.user.id %}" class="btn btn-warning btn-sm rounded-pill"><i class="bi bi-slash-circle"></i> Block </a>
+                          <a href="{% url 'remove_child' family.id child.user.id %}" class="btn btn-danger btn-sm rounded-pill"> <i class="bi bi-trash"></i> Remove </a>
+                         </div> 
+                        </li> 
+                        {% empty %}
+                         <li class="list-group-item text-muted text-center">
+                             <i class="bi bi-info-circle"></i> No approved children yet. </li> 
+                             {% endfor %} 
+                            </ul> <!-- Pending --> 
+                            <h6 class="text-primary mb-2"><i class="bi bi-hourglass-split me-1"></i>Pending Approvals</h6> 
+                            <ul class="list-group mb-3"> 
+                                {% for child in pending_children %} 
+                                <li class="list-group-item d-flex justify-content-between align-items-center"> 
+                                    <span>
+                                        {{ child.user.username }}
+                                    </span> 
+                                    <form method="post" action="{% url 'approve_child' family_id=child.family.id child_id=child.user.id %}"> 
+                                        {% csrf_token %}
+                                         <button type="submit" class="btn btn-success btn-sm rounded-pill">
+                                             <i class="bi bi-check-circle"></i> Approve 
+                                            </button> 
+                                        </form> 
+                                    </li>
+                                         {% empty %}
+                                          <li class="list-group-item text-muted text-center"> 
+                                            <i class="bi bi-info-circle"></i> No pending approvals. </li> 
+                                            {% endfor %} 
+                                        </ul> 
+                                        <!-- Blocked -->
+                                          <h6 class="text-danger mb-2"><i class="bi bi-x-circle me-1"></i>Blocked Children</h6>
+                                           <ul class="list-group">
+                                             {% for child in blocked_children %}
+                                              <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                 <span>
+                                                    {{ child.user.username }}
+                                                </span> 
+                                                <form method="post" action="{% url 'approve_child' family_id=child.family.id child_id=child.user.id %}"> 
+                                                    {% csrf_token %} 
+                                                    <button type="submit" class="btn btn-outline-success btn-sm rounded-pill">
+                                                         <i class="bi bi-arrow-clockwise"></i> Unblock 
+                                                        </button>
+                                                     </form> 
+                                                    </li> 
+                                                    {% empty %} 
+                                                    <li class="list-group-item text-muted text-center">
+                                                         <i class="bi bi-info-circle"></i> No blocked children. </li>
+                                                          {% endfor %}
+                                                         </ul>
+                                                         </div> 
+                                                        </div>
+      {{ block.super }}
+    </div>
+  </div>
+
+  <!-- 📸 FAMILY GALLERY PREVIEW -->
+<!-- 📸 FAMILY GALLERY PREVIEW -->
+<div class="card shadow-sm border-0 rounded-4 mt-5 fade-in">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="section-title mb-0">
+        <i class="bi bi-images text-primary me-2"></i>Family Gallery
+      </h4>
+      <a href="{% url 'family_gallery' family.id %}" class="btn btn-outline-primary btn-sm rounded-pill">
+        <i class="bi bi-eye"></i> View More
+      </a>
+    </div>
+
+    <div class="gallery mt-3 d-flex flex-wrap gap-3">
+      {% for photo in photos_preview %}
+        <div class="gallery-item text-center position-relative">
+          <img src="{{ photo.image.url }}" alt="{{ photo.caption }}"
+               class="rounded shadow-sm"
+               width="200" height="200"
+               style="object-fit: cover;">
+
+          {% if photo.caption %}
+            <p class="text-muted small mt-2">{{ photo.caption }}</p>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-muted text-center mt-3">No photos uploaded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+{% endblock %}

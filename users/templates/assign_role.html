@@ -1,0 +1,16 @@
+{% extends "base_admin.html" %}
+{% block content %}
+<h2>Assign Role to {{ user.username }}</h2>
+<form method="post">
+  {% csrf_token %}
+  <label for="role">Select Role:</label>
+  <select name="role" id="role">
+    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+    <option value="planner" {% if user.role == 'planner' %}selected{% endif %}>planner</option>
+    <option value="member" {% if user.role == 'member' %}selected{% endif %}>member</option>
+    <option value="member" {% if user.role == 'child' %}selected{% endif %}>child</option>
+  </select>
+  <button type="submit">Save</button>
+</form>
+<a href="{% url 'manage_users' %}">Back</a>
+{% endblock %}

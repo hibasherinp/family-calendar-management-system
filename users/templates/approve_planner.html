@@ -1,0 +1,11 @@
+{% extends "base_admin.html" %}
+{% block content %}
+<h2>Approve Planner</h2>
+<p>Are you sure you want to approve planner <strong>{{ planner.username }}</strong>?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success">Approve</button>
+    <a href="{% url 'manage_planner' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

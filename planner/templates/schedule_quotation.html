@@ -1,0 +1,118 @@
+{% extends "base_planner.html" %}
+{% block title %}Quotation{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="card shadow-sm border-0 rounded-4" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header bg-light text-dark text-center py-3 rounded-top-4">
+      <h3 class="mb-0">Submit Availability</h3>
+      <small class="text-muted">Event: {{ event.title }}</small>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="post" id="quotationForm">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label for="message" class="form-label fw-semibold">Optional Message</label>
+          <textarea name="message" id="message" class="form-control" rows="3"
+                    placeholder="Write any notes or message..."></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="quotation_amount" class="form-label fw-semibold">Quotation Amount (optional)</label>
+          <input type="number" name="quotation_amount" id="quotation_amount" class="form-control"
+                 placeholder="Enter your quotation amount">
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" name="is_available" value="true"
+                  class="btn btn-success flex-fill"
+                  onclick="return confirmSubmit('Are you sure you are AVAILABLE?')">
+            <i class="fas fa-check-circle me-1"></i> Available
+          </button>
+
+          <button type="submit" name="is_available" value="false"
+                  class="btn btn-danger flex-fill"
+                  onclick="return confirmSubmit('Are you sure you are NOT AVAILABLE?')">
+            <i class="fas fa-times-circle me-1"></i> Not Available
+          </button>
+
+          <a href="{% url 'manage_schedules' %}" class="btn btn-light flex-fill">
+            <i class="fas fa-arrow-left me-1"></i> Back to Schedules
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background-color: #f8f4f1;
+  }
+
+  .card {
+    background-color: #fff8f3;
+  }
+
+  .form-control {
+    border-radius: 8px;
+  }
+
+  .btn-success {
+    background-color: #b0d6a1;
+    color: #3f2f1f;
+    border: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-success:hover {
+    background-color: #a0c68b;
+    transform: scale(1.03);
+  }
+
+  .btn-danger {
+    background-color: #f5b6a1;
+    color: #3f2f1f;
+    border: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-danger:hover {
+    background-color: #f09b85;
+    transform: scale(1.03);
+  }
+
+  .btn-light {
+    background-color: #efe1d1;
+    color: #3f2f1f;
+    border: 1px solid #e4d3c0;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-light:hover {
+    background-color: #e2d1bd;
+    transform: scale(1.03);
+  }
+
+  @media (max-width: 576px) {
+    .btn.flex-fill {
+      width: 100%;
+    }
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<script>
+function confirmSubmit(msg) {
+    return confirm(msg);
+}
+</script>
+{% endblock %}
+

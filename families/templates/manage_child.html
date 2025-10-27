@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">👶 Manage Family Children</h2>
+
+<table class="table table-bordered table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>ID</th>
+      <th>Username</th>
+      <th>Email</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for child_membership in children %}
+      <tr>
+        <td>{{ child_membership.user.id }}</td>
+        <td>{{ child_membership.user.username }}</td>
+        <td>{{ child_membership.user.email }}</td>
+        <td>
+          {% if child_membership.is_blocked %}
+            <span class="badge bg-danger">Blocked</span>
+          {% elif child_membership.is_approved %}
+            <span class="badge bg-success">Approved</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          <!-- ✅ Approve Button -->
+          {% if not child_membership.is_approved and not child_membership.is_blocked %}
+            <form method="post"
+                  action="{% url 'approve_child' family.id child_membership.user.id %}"
+                  style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success btn-sm">Approve</button>
+            </form>
+          {% endif %}
+
+          <!-- 🚫 Block Button -->
+          {% if not child_membership.is_blocked and child_membership.is_approved %}
+            <form method="post"
+                  action="{% url 'block_child' family.id child_membership.user.id %}"
+                  style="display:inline;"
+                  onsubmit="return confirm('Are you sure you want to block this child?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-warning btn-sm">Block</button>
+            </form>
+          {% endif %}
+
+          <!-- ❌ Remove Button -->
+          <form method="post"
+                action="{% url 'remove_child' family.id child_membership.user.id %}"
+                style="display:inline;"
+                onsubmit="return confirm('Are you sure you want to remove this child from the family?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5" class="text-center">No children found in this family.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="mt-3">
+  <a href="{% url 'add_child'  %}" class="btn btn-primary">➕ Add Child</a>
+  <a href="{% url 'family-dashboard' %}" class="btn btn-secondary">⬅ Back to Dashboard</a>
+</div>
+{% endblock %}

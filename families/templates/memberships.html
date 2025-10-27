@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Family Memberships</title>
+</head>
+<body>
+  <h1>Your Family Memberships</h1>
+  <ul id="membership-list"></ul>
+
+  <script>
+    const apiBase = "http://127.0.0.1:8000/api/family-memberships/";
+
+    async function loadMemberships() {
+      const response = await fetch(apiBase);
+      const memberships = await response.json();
+      const list = document.getElementById("membership-list");
+      list.innerHTML = "";
+      memberships.forEach(m => {
+        list.innerHTML += `<li>${m.user} is a ${m.role_in_family} in ${m.family}</li>`;
+      });
+    }
+
+    loadMemberships();
+  </script>
+</body>
+</html>

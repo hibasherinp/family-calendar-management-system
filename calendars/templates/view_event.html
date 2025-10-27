@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h3>{{ event.title }}</h3>
+  <p><strong>Starts:</strong> {{ event.starts_at }}</p>
+  <p><strong>Ends:</strong> {{ event.ends_at }}</p>
+  <p><strong>Description:</strong> {{ event.description }}</p>
+  <p><strong>Location:</strong> {{ event.location }}</p>
+  <a href="{% url 'view-family-calendars' %}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

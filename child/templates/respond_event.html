@@ -1,0 +1,143 @@
+{% extends "base_child.html" %}
+{% block title %}Respond to Event{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background-color: #f9fbfd;
+  }
+
+  .card {
+    border: none;
+    border-radius: 1.25rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease-in-out;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-header {
+    background: linear-gradient(90deg, #6fb1fc, #4dabf7);
+    color: white;
+    font-weight: 600;
+    border-top-left-radius: 1.25rem !important;
+    border-top-right-radius: 1.25rem !important;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  input[type="radio"] {
+    transform: scale(1.2);
+    cursor: pointer;
+  }
+
+  textarea {
+    border-radius: 0.75rem;
+  }
+
+  .btn-primary {
+    background: #0d6efd;
+    border: none;
+    border-radius: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    transition: background 0.3s ease-in-out;
+  }
+
+  .btn-primary:hover {
+    background: #0b5ed7;
+  }
+
+  .btn-secondary {
+    border-radius: 0.75rem;
+  }
+
+  .response-options {
+    background: #f1f5f9;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+  }
+
+  @media (max-width: 576px) {
+    h3 {
+      font-size: 1.25rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="card mx-auto" style="max-width: 650px;">
+    <div class="card-header py-3">
+      <h3 class="mb-0 d-flex align-items-center">
+        <i class="bi bi-check-circle-fill me-2"></i> Respond to: {{ event.title }}
+      </h3>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="POST" id="rsvpForm">
+        {% csrf_token %}
+
+        <!-- Response Options -->
+        <div class="response-options mb-4">
+          <label>
+            <input type="radio" name="response" value="yes"
+              {% if attendee.rsvp_status == "yes" %}checked{% endif %}> ✅ Yes, I’ll attend
+          </label>
+          <label>
+            <input type="radio" name="response" value="no"
+              {% if attendee.rsvp_status == "no" %}checked{% endif %}> ❌ No, can’t make it
+          </label>
+          <label>
+            <input type="radio" name="response" value="maybe"
+              {% if attendee.rsvp_status == "maybe" %}checked{% endif %}> 🤔 Maybe, not sure yet
+          </label>
+        </div>
+
+        <!-- Comment Box -->
+        <div class="mb-4">
+          <label for="comment" class="form-label fw-semibold text-primary">
+            <i class="bi bi-chat-text-fill me-1"></i> Add a Comment
+          </label>
+          <textarea
+            id="comment"
+            name="comment"
+            rows="3"
+            class="form-control shadow-sm"
+            placeholder="Write something here..."
+          >{{ attendee.comment|default_if_none:"" }}</textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-between">
+          <a href="{% url 'family-dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-send-fill"></i> Submit Response
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Popup -->
+<script>
+document.getElementById("rsvpForm").addEventListener("submit", function(event) {
+  const confirmSubmit = confirm("Are you sure you want to submit your response?");
+  if (!confirmSubmit) {
+    event.preventDefault();
+  }
+});
+</script>
+{% endblock %}

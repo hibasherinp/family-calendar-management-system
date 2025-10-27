@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Planner Dashboard{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <style>
+    :root {
+      --primary: #1e3a8a;        /* Deep indigo */
+      --accent: #fbbf24;         /* Amber */
+      --secondary: #111827;      /* Slate gray */
+      --bg-light: #f8fafc;       /* Light background */
+      --card-bg: #ffffff;
+      --muted: #6b7280;
+    }
+
+    body {
+      background: linear-gradient(120deg, #f8fafc, #eef2ff);
+      font-family: "Poppins", sans-serif;
+      color: var(--secondary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar-custom {
+      background: linear-gradient(90deg, var(--primary), #3b82f6);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 15px 15px;
+    }
+
+    .navbar-custom .nav-link {
+      color: #f9fafb !important;
+      font-weight: 500;
+      margin: 0 8px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      padding: 8px 14px;
+    }
+
+    .navbar-custom .nav-link:hover,
+    .navbar-custom .nav-link.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff !important;
+      transform: translateY(-2px);
+    }
+
+    /* Page container */
+    .content-wrapper {
+      animation: fadeSlide 0.6s ease-in-out;
+      margin-top: 40px;
+      padding: 1rem;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--card-bg);
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 1rem;
+      margin-top: 4rem;
+    }
+
+    /* Hero quote animation */
+    .quote-banner {
+      background: linear-gradient(90deg, var(--primary), #2563eb);
+      color: #fff;
+      text-align: center;
+      padding: 1.2rem;
+      font-style: italic;
+      border-radius: 12px;
+      animation: fadeIn 1.2s ease-in-out;
+      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.2);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .navbar-custom {
+        text-align: center;
+      }
+      .navbar-custom .nav-link {
+        display: inline-block;
+        margin: 6px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom py-2 animate__animated animate__fadeInDown">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-white" href="{% url 'planner_dashboard' %}">
+        <i class="fas fa-calendar-check me-2"></i>Planner Portal
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon text-white"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a href="{% url 'planner_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'planner_dashboard' %}active{% endif %}">
+              <i class="fas fa-home me-1"></i>Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'manage_tasks' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_tasks' %}active{% endif %}">
+              <i class="fas fa-tasks me-1"></i>Tasks
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'manage_schedules' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_schedules' %}active{% endif %}">
+              <i class="fas fa-calendar-alt me-1"></i>Schedules
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'manage_notes' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_notes' %}active{% endif %}">
+              <i class="fas fa-sticky-note me-1"></i>Notes
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'planner_edit_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'planner_edit_profile' %}active{% endif %}">
+              <i class="fas fa-user-edit me-1"></i>Profile
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'logout' %}" class="nav-link">
+              <i class="fas fa-sign-out-alt me-1"></i>Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Inspirational Quote Banner -->
+  <div class="container mt-4">
+    <div class="quote-banner">
+      “Planning today means success tomorrow — every event is a story waiting to be beautifully told.”
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <main class="container content-wrapper">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    © {{ now|date:"Y" }} Family Event Planner • Designed for productivity, precision & passion 💫
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
